@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Track extends Model
 {
@@ -18,4 +19,9 @@ class Track extends Model
         'display',
         'plays_count',
     ];
+
+    public function playlists(): BelongsToMany
+    {
+        return $this->belongsToMany(Playlist::class)->withPivot('plays_count')->withTimestamps();
+    }
 }
