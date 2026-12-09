@@ -42,6 +42,36 @@ class TrackController extends Controller
             'display' => $request->boolean('display'),
         ]);
 
-        return redirect()->route('tracks.index');
+        return redirect()->route('tracks.index')
+            ->with('flash', ['banner' => 'Musique ajoutée.']);
+    }
+
+    public function edit(Track $track)
+    {
+        return Inertia::render('Tracks/Edit', [
+            'track' => $track,
+        ]);
+    }
+
+    public function update(Request $request, Track $track)
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'artist' => ['required', 'string', 'max:255'],
+            'display' => ['required', 'boolean'],
+        ]);
+
+        $track->update($validated);
+
+        return redirect()->route('tracks.index')
+            ->with('flash', ['banner' => 'Musique modifiée.']);
+    }
+
+    public function destroy(Track $track)
+    {
+        $track->delete(); // $track = model instance
+
+        return redirect()->route('tracks.index')
+            ->with('flash', ['banner' => 'Musique supprimée.']);
     }
 }

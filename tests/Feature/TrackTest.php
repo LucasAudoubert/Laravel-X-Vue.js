@@ -1,13 +1,19 @@
 <?php
 
 use App\Models\Track;
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+
+function adminUser(): User
+{
+    return User::factory()->create(['is_admin' => true]);
+}
 
 test('a track can be added with its files', function () {
     Storage::fake();
 
-    $response = $this->post(route('tracks.store'), [
+    $response = $this->actingAs(adminUser())->post(route('tracks.store'), [
         'title' => 'Mon titre',
         'artist' => 'Mon artiste',
         'music' => UploadedFile::fake()->create('test.mp3', 100, 'audio/mpeg'),
@@ -25,7 +31,7 @@ test('a track can be added with its files', function () {
 });
 
 test('a track cannot be added without a title and a music file', function () {
-    $response = $this->post(route('tracks.store'), [
+    $response = $this->actingAs(adminUser())->post(route('tracks.store'), [
         'artist' => 'Mon artiste',
         'display' => true,
     ]);
@@ -37,7 +43,7 @@ test('a track cannot be added without a title and a music file', function () {
 test('a track can be updated through its uuid', function () {
     $track = Track::factory()->create(['display' => true]);
 
-    $response = $this->put(route('tracks.update', $track->uuid), [
+    $response = $this->actingAs(adminUser())->put(route('tracks.update', $track->uuid), [
         'title' => 'Nouveau titre',
         'artist' => 'Nouvel artiste',
         'display' => false,
@@ -57,7 +63,7 @@ test('a track can be updated through its uuid', function () {
 test('a track keeps its title when the update has none', function () {
     $track = Track::factory()->create(['title' => 'Titre initial']);
 
-    $response = $this->put(route('tracks.update', $track->uuid), [
+    $response = $this->actingAs(adminUser())->put(route('tracks.update', $track->uuid), [
         'title' => '',
         'artist' => 'Nouvel artiste',
         'display' => true,
@@ -70,9 +76,20 @@ test('a track keeps its title when the update has none', function () {
 test('a track can be deleted through its uuid', function () {
     $track = Track::factory()->create();
 
-    $response = $this->delete(route('tracks.destroy', $track->uuid));
+    $response = $this->actingAs(adminUser())->delete(route('tracks.destroy', $track->uuid));
 
     $response->assertRedirect(route('tracks.index'))
         ->assertSessionHas('flash.banner', 'Musique supprimée.');
     $this->assertModelMissing($track);
+});
+
+test('only an admin can manage tracks', function () {
+    $track = Track::factory()->create();
+
+    $this->delete(route('tracks.destroy', $track->uuid))->assertForbidden();
+    $this->actingAs(User::factory()->create())
+        ->delete(route('tracks.destroy', $track->uuid))
+        ->assertForbidden();
+
+    $this->assertModelExists($track);
 });

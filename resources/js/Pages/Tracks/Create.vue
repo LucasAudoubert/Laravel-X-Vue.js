@@ -2,6 +2,12 @@
   <MusicLayout>
     <template #title>Ajouter une musique</template>
 
+    <template #action>
+      <Link :href="route('tracks.index')" class="text-gray-600 hover:underline">
+        ← Retour
+      </Link>
+    </template>
+
     <template #content>
       <form @submit.prevent="submit" class="max-w-md space-y-4">
         <div>
@@ -68,11 +74,13 @@
 </template>
 
 <script>
+import { Link } from "@inertiajs/vue3";
 import MusicLayout from "@/Layouts/MusicLayout.vue";
 
 export default {
   name: "Create",
   components: {
+    Link,
     MusicLayout,
   },
   data() {

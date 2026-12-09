@@ -74,7 +74,7 @@ post_max_size = 15M
 
 | Méthode | URL                         | Nom              | Rôle                       |
 | ------- | --------------------------- | ---------------- | -------------------------- |
-| GET     | `/home`                     | `home`           | Page d'accueil             |
+| GET     | `/` et `/home`              | `home`           | Page d'accueil             |
 | GET     | `/tracks`                   | `tracks.index`   | Liste des musiques         |
 | GET     | `/tracks/create`            | `tracks.create`  | Formulaire d'ajout         |
 | POST    | `/tracks`                   | `tracks.store`   | Enregistrer une musique    |

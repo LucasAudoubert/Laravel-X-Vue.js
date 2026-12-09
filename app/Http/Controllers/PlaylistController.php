@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Playlist;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class PlaylistController extends Controller
 {
@@ -12,7 +13,11 @@ class PlaylistController extends Controller
      */
     public function index()
     {
-        //
+        $user = request()->user()->load('playlists');
+
+        return Inertia::render('Playlists/Index', [
+            'playlists' => $user->playlists,
+        ]);
     }
 
     /**
