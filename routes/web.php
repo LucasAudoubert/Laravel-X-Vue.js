@@ -1,19 +1,24 @@
 <?php
 
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PlaylistController;
 use App\Http\Controllers\TrackController;
+use App\Http\Middleware\IsAdmin;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-    ]);
-});
+// Route::get('/', function () {
+//     return Inertia::render('Welcome', [
+//         'canLogin' => Route::has('login'),
+//         'canRegister' => Route::has('register'),
+//         'laravelVersion' => Application::VERSION,
+//         'phpVersion' => PHP_VERSION,
+//     ]);
+// });
+
+Route::get('/home', [HomeController::class, 'index']);
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::middleware([
     'auth:sanctum',
@@ -25,10 +30,15 @@ Route::middleware([
     })->name('dashboard');
 });
 
-Route::get('/home', [HomeController::class, 'index'])->name('home');
+Route::resource('playlists', PlaylistController::class);
 
-Route::get('/tracks', [TrackController::class, 'index'])->name('tracks.index');
-
-Route::get('/tracks/create', [TrackController::class, 'create'])->name('tracks.create');
-
-Route::post('/tracks', [TrackController::class, 'store'])->name('tracks.store');
+Route::middleware(IsAdmin::class)->group(function () {
+    Route::prefix('tracks')->group(function () {
+        Route::get('/', [TrackController::class, 'index'])->name('tracks.index');
+        Route::get('/create', [TrackController::class, 'create'])->name('tracks.create');
+        Route::post('/', [TrackController::class, 'store'])->name('tracks.store');
+        Route::get('/{track:uuid}/edit', [TrackController::class, 'edit'])->name('tracks.edit');
+        Route::put('/{track:uuid}', [TrackController::class, 'update'])->name('tracks.update');
+        Route::delete('/{track:uuid}', [TrackController::class, 'destroy'])->name('tracks.destroy');
+    });
+});
