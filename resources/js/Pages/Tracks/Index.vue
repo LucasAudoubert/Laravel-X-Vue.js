@@ -9,11 +9,14 @@
         </template>
 
         <template #content>
-            <Track
-                v-for="track in tracks"
-                :key="track.uuid"
-                :track="track"
-            />
+            <div class="grid grid-cols-2 gap-4 pb-8 sm:grid-cols-3 lg:grid-cols-5">
+                <Track
+                    v-for="track in tracks"
+                    :key="track.uuid"
+                    :track="track"
+                    @play="play"
+                />
+            </div>
         </template>
     </MusicLayout>
 </template>
@@ -32,6 +35,21 @@ export default {
     },
     props: {
         tracks: Array,
+    },
+    data() {
+        return {
+            audio: null,
+        };
+    },
+    methods: {
+        play(track) {
+            this.audio?.pause();
+            this.audio = new Audio('/storage/' + track.music);
+            this.audio.play();
+        },
+    },
+    unmounted() {
+        this.audio?.pause();
     },
 };
 </script>

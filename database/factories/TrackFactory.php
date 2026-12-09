@@ -19,10 +19,10 @@ class TrackFactory extends Factory
     public function definition(): array
     {
         return [
-            'uuid' => 'trk-' . Str::uuid(),
+            'uuid' => 'trk-'.Str::uuid(),
             'title' => fake()->sentence(3),
             'artist' => fake()->name(),
-            'music' => 'tracks/musics/test.mp3',
+            'music' => 'tracks/musics/test.wav',
             'image' => 'tracks/images/test.jpg',
             'display' => fake()->boolean(90),
             'plays_count' => fake()->numberBetween(0, 10000),
