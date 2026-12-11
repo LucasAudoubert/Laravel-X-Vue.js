@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApiKeyController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PlaylistController;
 use App\Http\Controllers\TrackController;
@@ -30,6 +31,7 @@ Route::middleware([
     })->name('dashboard');
 
     Route::resource('playlists', PlaylistController::class);
+    Route::resource('api-keys', ApiKeyController::class)->except(['show']);
 });
 
 Route::middleware(IsAdmin::class)->group(function () {
