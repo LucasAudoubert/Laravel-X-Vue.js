@@ -20,10 +20,19 @@
             >
                 Écouter
             </button>
-            <Link :href="route('tracks.edit', track.uuid)" class="text-center text-sm text-gray-600 hover:underline">
+            <Link
+                v-if="$page.props.isAdmin"
+                :href="route('tracks.edit', track.uuid)"
+                class="text-center text-sm text-gray-600 hover:underline"
+            >
                 Modifier
             </Link>
-            <button type="button" class="text-sm text-red-600 hover:underline" @click.stop="destroy">
+            <button
+                v-if="$page.props.isAdmin"
+                type="button"
+                class="text-sm text-red-600 hover:underline"
+                @click.stop="destroy"
+            >
                 Supprimer
             </button>
         </div>

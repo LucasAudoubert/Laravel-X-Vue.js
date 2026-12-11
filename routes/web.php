@@ -17,8 +17,8 @@ use Inertia\Inertia;
 //     ]);
 // });
 
-Route::get('/home', [HomeController::class, 'index']);
-Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/home', [HomeController::class, 'index'])->name('home');
+Route::get('/', [TrackController::class, 'index'])->name('tracks.index');
 
 Route::middleware([
     'auth:sanctum',
@@ -28,17 +28,16 @@ Route::middleware([
     Route::get('/dashboard', function () {
         return Inertia::render('Dashboard');
     })->name('dashboard');
+
+    Route::resource('playlists', PlaylistController::class);
 });
 
-Route::resource('playlists', PlaylistController::class);
-
 Route::middleware(IsAdmin::class)->group(function () {
-    Route::prefix('tracks')->group(function () {
-        Route::get('/', [TrackController::class, 'index'])->name('tracks.index');
-        Route::get('/create', [TrackController::class, 'create'])->name('tracks.create');
-        Route::post('/', [TrackController::class, 'store'])->name('tracks.store');
-        Route::get('/{track:uuid}/edit', [TrackController::class, 'edit'])->name('tracks.edit');
-        Route::put('/{track:uuid}', [TrackController::class, 'update'])->name('tracks.update');
-        Route::delete('/{track:uuid}', [TrackController::class, 'destroy'])->name('tracks.destroy');
+    Route::prefix('tracks')->name('tracks.')->group(function () {
+        Route::get('/create', [TrackController::class, 'create'])->name('create');
+        Route::post('/', [TrackController::class, 'store'])->name('store');
+        Route::get('/{track}/edit', [TrackController::class, 'edit'])->name('edit');
+        Route::put('/{track}', [TrackController::class, 'update'])->name('update');
+        Route::delete('/{track}', [TrackController::class, 'destroy'])->name('destroy');
     });
 });
