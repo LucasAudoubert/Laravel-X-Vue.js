@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('playlist_track', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('playlist_id')->constrained();
-            $table->foreignId('track_id')->constrained();
+            $table->foreignId('playlist_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('track_id')->constrained()->cascadeOnDelete();
             $table->integer('plays_count')->default(0);
             $table->timestamps();
         });

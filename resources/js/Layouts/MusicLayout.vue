@@ -19,25 +19,52 @@
                   :class="[
                     route().current('tracks.*')
                       ? 'text-white'
-                      : 'text-gray-500',
+                      : 'text-gray-400 hover:text-white',
                   ]"
-                  >Mes musiques</Link
                 >
+                  Musiques
+                </Link>
+                <Link
+                  v-if="$page.props.auth.user"
+                  :href="route('playlists.index')"
+                  class="rounded-md px-3 py-2 text-sm font-medium"
+                  :class="[
+                    route().current('playlists.*')
+                      ? 'text-white'
+                      : 'text-gray-400 hover:text-white',
+                  ]"
+                >
+                  Mes playlists
+                </Link>
               </div>
             </div>
           </div>
           <div
             class="absolute inset-y-0 right-0 flex items-center pr-2 sm:static sm:inset-auto sm:ml-6 sm:pr-0"
           >
-            Connexion
+            <Link
+              v-if="!$page.props.auth.user"
+              :href="route('login')"
+              class="rounded-md px-3 py-2 text-sm font-medium text-white hover:bg-gray-700"
+            >
+              Login
+            </Link>
+            <Link
+              v-else
+              :href="route('logout')"
+              class="rounded-md px-3 py-2 text-sm font-medium text-white hover:bg-gray-700"
+              method="post"
+              as="button"
+              preserve-scroll
+            >
+              Logout
+            </Link>
           </div>
         </div>
       </div>
     </nav>
 
     <Banner />
-
-    {{ $page.props.auth.user }}
 
     <div class="px-16">
       <div class="flex justify-between items-center">

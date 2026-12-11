@@ -11,7 +11,7 @@ class TrackController extends Controller
 {
     public function index()
     {
-        $tracks = Track::all();
+        $tracks = Track::where('display', true)->orderBy('created_at', 'DESC')->get();
 
         return Inertia::render('Tracks/Index', [
             'tracks' => $tracks,
@@ -27,19 +27,29 @@ class TrackController extends Controller
     {
         $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'artist' => ['required', 'string', 'max:255'],
+            'artist' => ['required', 'string', 'min:2', 'max:255'],
             'music' => ['required', 'file', 'mimes:mp3,wav', 'max:10240'],
             'image' => ['nullable', 'image', 'max:2048'],
-            'display' => ['required', 'boolean'],
+            'display' => ['nullable', 'boolean'],
         ]);
 
+        $uuid = 'trk-'.Str::uuid();
+        $musicExtension = $request->file('music')->extension();
+        $musicPath = $request->file('music')->storeAs('tracks/musics', $uuid.'.'.$musicExtension);
+
+        $imagePath = null;
+        if ($request->hasFile('image')) {
+            $imageExtension = $request->file('image')->extension();
+            $imagePath = $request->file('image')->storeAs('tracks/images', $uuid.'.'.$imageExtension);
+        }
+
         Track::create([
-            'uuid' => 'trk-'.Str::uuid(),
+            'uuid' => $uuid,
             'title' => $request->title,
             'artist' => $request->artist,
-            'music' => $request->file('music')->store('tracks/musics'),
-            'image' => $request->file('image')?->store('tracks/images'),
-            'display' => $request->boolean('display'),
+            'music' => $musicPath,
+            'image' => $imagePath,
+            'display' => $request->boolean('display', true),
         ]);
 
         return redirect()->route('tracks.index')
@@ -57,8 +67,8 @@ class TrackController extends Controller
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            'artist' => ['required', 'string', 'max:255'],
-            'display' => ['required', 'boolean'],
+            'artist' => ['required', 'string', 'min:2', 'max:255'],
+            'display' => ['sometimes', 'boolean'],
         ]);
 
         $track->update($validated);
